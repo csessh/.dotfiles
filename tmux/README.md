@@ -9,6 +9,17 @@ cd ~/.dotfiles
 stow tmux
 ```
 
+## Files
+
+`.tmux.conf` sources `~/.config/tmux/conf.d/*.conf` in filename order, then loads plugins. `@plugin` lines stay in `.tmux.conf` because TPM only reads them from there.
+
+| File | Contents |
+|------|----------|
+| `10-options.conf` | Prefix, clipboard, indexing, nvim settings, mouse, screensaver |
+| `20-keys.conf` | Key bindings |
+| `30-statusbar.conf` | Status bar, pane border labels |
+| `40-theme.conf` | Cyberdream mode indicator and message colours |
+
 ## Plugin Manager
 
 [TPM](https://github.com/tmux-plugins/tpm) (Tmux Plugin Manager):
@@ -27,9 +38,11 @@ git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
 
 Cyberdream color palette with custom mode indicators:
 - Green: Normal
-- Yellow: Wait/Prefix
-- Yellow (bright): Copy mode
+- Orange: Wait/Prefix
+- Yellow: Copy mode
 - Red: Sync mode
+
+The active pane border follows the same colours. Status bar, windows, pane borders and copy-mode selection use Cyberdream hex values, not the terminal's ANSI palette.
 
 ## Key Bindings
 
@@ -74,6 +87,8 @@ Prefix: `C-Space` (Ctrl+Space)
 | Binding | Action |
 |---------|--------|
 | `<prefix>r` | Reload config |
+| `<prefix>t` | Set pane label (shown in pane border) |
+| `<prefix>T` | Rename window |
 | `<prefix>Enter` | Toggle synchronize-panes |
 
 ## Settings
