@@ -1,4 +1,5 @@
 - Use descriptive variable names. units should be readable from variable names. inline comments are to be minimal unless indicating significant reason for the code to exists. comments reflecting what the code do is redundant.
+- When displaying a GitHub issue or PR number, always show its title with it, e.g. `#123 "Title"`. Look the title up if it is not known; never guess it.
 
 @RTK.md
 
