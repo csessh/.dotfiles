@@ -35,6 +35,7 @@
     fd
     fzf
     glow
+    jq
     lazygit
     lsoff
     openssl
