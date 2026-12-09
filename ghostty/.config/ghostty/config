@@ -20,3 +20,5 @@ shell-integration = zsh
 cursor-style = block
 cursor-style-blink = true
 keybind = shift+enter=text:\x1b\r
+keybind = ctrl+enter=unbind
+keybind = ctrl+backspace=toggle_fullscreen

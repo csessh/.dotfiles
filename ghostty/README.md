@@ -34,6 +34,7 @@ stow ghostty
 ## Keybindings
 
 - `Shift+Enter`: Insert literal newline
+- `Ctrl+Backspace`: Toggle fullscreen (replaces the default `Ctrl+Enter`)
 
 ## Theme
 
