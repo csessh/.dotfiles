@@ -139,7 +139,7 @@ stow_package() {
     stow -R "$package" 2>/dev/null || stow "$package"
 }
 
-# Install server packages (Docker only, no GUI apps)
+# Install server packages needing system integration (Docker, Tailscale), no GUI apps
 install_server_packages() {
     info "Installing server packages for $OS..."
 
@@ -152,6 +152,11 @@ install_server_packages() {
                 sudo dnf config-manager addrepo --from-repofile=https://download.docker.com/linux/fedora/docker-ce.repo
             fi
 
+            if ! sudo dnf repolist | grep -q tailscale; then
+                info "Adding Tailscale repository..."
+                sudo dnf config-manager addrepo --from-repofile=https://pkgs.tailscale.com/stable/fedora/tailscale.repo
+            fi
+
             # Install packages (no pam-u2f)
             sudo dnf install -y \
                 ca-certificates \
@@ -162,10 +167,10 @@ install_server_packages() {
                 docker-ce-cli \
                 containerd.io \
                 docker-buildx-plugin \
-                docker-compose-plugin
+                docker-compose-plugin \
+                tailscale
 
-            # Enable and start Docker
-            sudo systemctl enable --now docker
+            sudo systemctl enable --now docker tailscaled
             ;;
 
         ubuntu|debian)
@@ -180,6 +185,14 @@ install_server_packages() {
                 echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/$OS $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
             fi
 
+            if [ ! -f /etc/apt/sources.list.d/tailscale.list ]; then
+                info "Adding Tailscale repository..."
+                local codename
+                codename=$(. /etc/os-release && echo "$VERSION_CODENAME")
+                curl -fsSL "https://pkgs.tailscale.com/stable/$OS/$codename.noarmor.gpg" | sudo tee /usr/share/keyrings/tailscale-archive-keyring.gpg > /dev/null
+                curl -fsSL "https://pkgs.tailscale.com/stable/$OS/$codename.tailscale-keyring.list" | sudo tee /etc/apt/sources.list.d/tailscale.list > /dev/null
+            fi
+
             sudo apt-get update
             # Install packages (no libpam-u2f)
             sudo apt-get install -y \
@@ -191,15 +204,15 @@ install_server_packages() {
                 docker-ce-cli \
                 containerd.io \
                 docker-buildx-plugin \
-                docker-compose-plugin
+                docker-compose-plugin \
+                tailscale
 
-            # Enable and start Docker
-            sudo systemctl enable --now docker
+            sudo systemctl enable --now docker tailscaled
             ;;
 
         *)
             warn "Unknown OS: $OS - skipping server package installation"
-            warn "Please install Docker manually"
+            warn "Please install Docker and Tailscale manually"
             ;;
     esac
 }
@@ -351,7 +364,7 @@ main() {
     fi
     export PATH="$HOME/.nix-profile/bin:$PATH"
 
-    # Step 8: Install system packages (Docker)
+    # Step 8: Install system packages (Docker, Tailscale)
     install_server_packages
 
     # Step 9: Add user to docker group

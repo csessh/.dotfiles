@@ -215,6 +215,7 @@ check zsh_starts
 check stow_links
 check nvim_starts
 check docker_works
+check tailscale_active
 check python_pynvim
 
 case "$OS_ID" in
@@ -234,7 +235,6 @@ case "$OS_ID" in
         check ghostty_version
         check ibus_bamboo
         check pcscd_active
-        check tailscale_active
         check ssh_agent
         check fingerprint_pam
         check mason_binaries

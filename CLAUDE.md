@@ -29,13 +29,13 @@ Indentation (`.editorconfig`): 2 spaces, 4 for `*.sh` and `*.md`.
 - `nixos/configuration.nix`: system level for fw13, in sections (boot & hardware, networking, locale, user & shell, development, nix, VM test). `nixos/system-integrated-application.nix`: apps needing system integration (1Password polkit/setgid helper, LocalSend firewall, AppImage binfmt via `appimage-run`). `nixos/gnome.nix`: GNOME/GDM, ibus, logind lid. `nixos/yubikey.nix`: pcscd + ssh-agent PKCS#11.
 - Package placement: `configuration.nix` only for things needing a service, firewall, polkit, setuid or root (prefer `programs.*.enable`); everything else in `home/`.
 
-**Native package manager exception**: on servers Docker comes from dnf/apt for system integration (fw13 uses `virtualisation.docker`). Fedora's Nix itself comes from dnf, so it has no `/nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh`; guard any sourcing of it.
+**Native package manager exception**: on servers Docker and Tailscale come from dnf/apt (vendor repos) for system integration (fw13 uses `virtualisation.docker` and `services.tailscale`). Bootstrap enables `tailscaled` but does not run `tailscale up`; that login is manual. Fedora's Nix itself comes from dnf, so it has no `/nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh`; guard any sourcing of it.
 
 **Stow packages**: bat, claude (workstation), fastfetch, ghostty (workstation), git, home-manager (servers), lazygit, nix (servers), nvim, shell, ssh (workstation), tmux
 
 **Flake location**: servers stow `home-manager`, so the flake is at `~/.config/home-manager`. The workstation does not stow it (`~/.config/home-manager` does not exist there); `nixos-rebuild` reads the flake directly from `~/.dotfiles/home-manager/.config/home-manager`.
 
-**Bootstrap order**: system upgrade → essentials → dotfiles clone → nix → stow nix config → stow home-manager → home-manager switch → Docker → docker group → oh-my-zsh → TPM → stow remaining configs → bat cache → zsh as login shell. Safe to re-run.
+**Bootstrap order**: system upgrade → essentials → dotfiles clone → nix → stow nix config → stow home-manager → home-manager switch → Docker + Tailscale → docker group → oh-my-zsh → TPM → stow remaining configs → bat cache → zsh as login shell. Safe to re-run.
 
 **Key directories**:
 - `home-manager/.config/home-manager/` - Nix flake and package definitions
@@ -84,7 +84,7 @@ sudo nixos-rebuild switch --rollback
 tests/vm.sh all        # build + ubuntu + nixos; also: build | ubuntu | fedora | nixos
 VM_KEEP=1 tests/vm.sh ubuntu   # keep the VM for debugging
 ```
-`build` only nix-builds `linux-server` and `fw13` (no VM), the quick check after flake edits. Fedora is opt-in, not part of `all`. Each OS stage runs `bootstrap.sh` twice (idempotency), then a plain `home-manager switch --impure`, then checks that the switch refuses `host-type=desktop`. `tests/check.sh` runs after each round; it has no single-check flag and picks its checks by host type (servers: server nvim profile, no Mason, untouched repo lockfile; NixOS: apps on PATH, pcscd, tailscale, ssh-agent, fingerprint PAM, Mason binaries).
+`build` only nix-builds `linux-server` and `fw13` (no VM), the quick check after flake edits. Fedora is opt-in, not part of `all`. Each OS stage runs `bootstrap.sh` twice (idempotency), then a plain `home-manager switch --impure`, then checks that the switch refuses `host-type=desktop`. `tests/check.sh` runs after each round; it has no single-check flag and picks its checks by host type (all: zsh, stow links, nvim, docker, tailscaled; servers: server nvim profile, no Mason, untouched repo lockfile; NixOS: apps on PATH, pcscd, ssh-agent, fingerprint PAM, Mason binaries).
 
 - VMs need `qemu` and `cloud-utils` (in `home/desktop.nix`). From inside Claude Code, prefix `env -u LD_LIBRARY_PATH`: the claude-code wrapper exports an unstable alsa-lib that crashes 26.05 qemu (`GLIBC_2.43 not found`).
 - The tests snapshot the working tree (tracked + untracked), so uncommitted work is tested. Nix itself only sees files Git tracks: `git add` new or renamed files before any build.
