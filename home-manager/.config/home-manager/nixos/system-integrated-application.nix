@@ -15,4 +15,13 @@
   # localsend
   ###################################
   programs.localsend.enable = true;
+
+  ###################################
+  # AppImage (GoPanda2)
+  # FHS env with Electron's libraries, which nix-ld lacks
+  ###################################
+  programs.appimage = {
+    enable = true;
+    binfmt = true;
+  };
 }

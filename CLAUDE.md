@@ -26,7 +26,7 @@ Indentation (`.editorconfig`): 2 spaces, 4 for `*.sh` and `*.md`.
 - `home/common.nix`: all hosts. Packages, version assertions, stateVersion.
 - `home/server.nix`: servers only. Writes `~/.config/nvim-profile`, refuses to switch over an old `host-type=desktop`.
 - `home/desktop.nix`: fw13 only. Desktop packages and GUI apps, fonts, GNOME `dconf.settings` (input sources, idle/suspend), opensc symlink.
-- `nixos/configuration.nix`: system level for fw13, in sections (boot & hardware, networking, locale, user & shell, development, nix, VM test). `nixos/system-integrated-application.nix`: apps needing system integration (1Password polkit/setgid helper, LocalSend firewall). `nixos/gnome.nix`: GNOME/GDM, ibus, logind lid. `nixos/yubikey.nix`: pcscd + ssh-agent PKCS#11.
+- `nixos/configuration.nix`: system level for fw13, in sections (boot & hardware, networking, locale, user & shell, development, nix, VM test). `nixos/system-integrated-application.nix`: apps needing system integration (1Password polkit/setgid helper, LocalSend firewall, AppImage binfmt via `appimage-run`). `nixos/gnome.nix`: GNOME/GDM, ibus, logind lid. `nixos/yubikey.nix`: pcscd + ssh-agent PKCS#11.
 - Package placement: `configuration.nix` only for things needing a service, firewall, polkit, setuid or root (prefer `programs.*.enable`); everything else in `home/`.
 
 **Native package manager exception**: on servers Docker comes from dnf/apt for system integration (fw13 uses `virtualisation.docker`). Fedora's Nix itself comes from dnf, so it has no `/nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh`; guard any sourcing of it.
